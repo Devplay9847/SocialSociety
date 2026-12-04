@@ -45,20 +45,21 @@ jobs:
       - name: Build hardened --onedir payload and Inno Setup installer
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path release -Force | Out-Null
+          $root = (Get-Location).Path
+          New-Item -ItemType Directory -Path "$root\release" -Force | Out-Null
           pyinstaller --noconfirm --clean --noconsole --noupx `
             --onedir `
             --name StreamSociety `
-            --distpath release `
-            --workpath build `
-            --specpath build `
-            --paths desktop `
-            --icon desktop/app_logo.ico `
-            --version-file build/version_info.txt `
-            --manifest build/app.manifest `
-            --add-data "desktop/app_logo.ico;." `
-            --add-data "desktop/app_logo.png;." `
-            desktop/app.py
+            --distpath "$root\release" `
+            --workpath "$root\build" `
+            --specpath "$root\build" `
+            --paths "$root\desktop" `
+            --icon "$root\desktop\app_logo.ico" `
+            --version-file "$root\build\version_info.txt" `
+            --manifest "$root\build\app.manifest" `
+            --add-data "$root\desktop\app_logo.ico;." `
+            --add-data "$root\desktop\app_logo.png;." `
+            "$root\desktop\app.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Compile Inno Setup installer (unsigned preview / fallback)
