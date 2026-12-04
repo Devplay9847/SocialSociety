@@ -1,0 +1,18 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local user runtime state (never publish logged-in WebView2 profiles)
+desktop/profile/
+desktop/config.json
+desktop/config.json.tmp
+
+# Build & release artifacts (keep version_info.txt and app.manifest tracked)
+build/*
+!build/version_info.txt
+!build/app.manifest
+release/
+*.exe
+*.zip
+*.msix

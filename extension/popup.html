@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stream Society</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="card">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Stream Society" style="width:18px;height:18px;border-radius:4px;object-fit:cover;display:block;flex-shrink:0;" />
+        <span class="dot" id="statusDot"></span>
+        <span>Stream Society</span>
+      </div>
+      <span class="badge" id="statusText">Checking...</span>
+    </header>
+
+    <button id="sendBtn" class="primary-btn">
+      Send Current Video to Ghost Player
+      <span class="shortcut">Alt+G</span>
+    </button>
+
+    <div id="feedback" class="feedback hidden"></div>
+
+    <div class="section">
+      <div class="section-title">After Sending From Chrome</div>
+      <select id="afterSendSelect" class="select">
+        <option value="cloak">Pause &amp; Cloak Tab as Work Notes</option>
+        <option value="close">Close YouTube Tab Completely</option>
+        <option value="pause">Pause Video Only</option>
+      </select>
+    </div>
+
+    <div class="section" id="remoteSection">
+      <div class="section-title">Ghost Desktop Controls</div>
+
+      <div class="slider-row">
+        <label for="opacityRange">Hover Opacity</label>
+        <span id="opacityValue">85%</span>
+      </div>
+      <input id="opacityRange" type="range" min="15" max="100" step="5" value="85" />
+
+      <div class="grid-2">
+        <button class="toggle-btn" data-action="toggle_browse" id="btnBrowse">Full YouTube</button>
+        <button class="toggle-btn" data-action="toggle_camouflage" id="btnCamo">Terminal Mode</button>
+        <button class="toggle-btn" data-action="toggle_auto_dim" id="btnAutoDim">Auto-Dim</button>
+        <button class="toggle-btn" data-action="toggle_minimize_badge" id="btnMinBadge">Corner Badge</button>
+        <button class="toggle-btn" data-action="restore_last_size" id="btnLastSize">Last Size</button>
+        <button class="toggle-btn" data-action="toggle_hide" id="btnBossHide">Boss Hide</button>
+        <button class="toggle-btn danger" data-action="quit" id="btnQuit">Shutdown App</button>
+      </div>
+
+      <div class="section-subtitle">Size &amp; Snap Corner</div>
+      <div class="grid-4">
+        <button class="mini-btn" data-preset="micro">Micro</button>
+        <button class="mini-btn" data-preset="mini">Mini</button>
+        <button class="mini-btn" data-preset="compact">Compact</button>
+        <button class="mini-btn" data-preset="browse">Browse</button>
+      </div>
+      <div class="grid-2 mt-6">
+        <button class="mini-btn" data-snap="bottom_right">Above Clock</button>
+        <button class="mini-btn" data-snap="bottom_left">Bottom-Left</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">In-Chrome Fallback (No App Needed)</div>
+      <div class="grid-2">
+        <button class="mini-btn" id="chromeCamoBtn">Chrome Camo</button>
+        <button class="mini-btn" id="chromeBossBtn">Chrome Cloak (Alt+B)</button>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
