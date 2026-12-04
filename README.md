@@ -1,6 +1,6 @@
-# Stream Society (Chrome Extension + Windows Ghost Desktop Player)
+# Stream Society (Windows Floating Media Player + Chrome Companion)
 
-Watch and browse YouTube discreetly while keeping your desktop clean, edge-resizable, semi-transparent, and invisible from Chrome and the Windows taskbar.
+Stream Society is an open-source, lightweight, translucent picture-in-picture desktop media player for Windows (built with Python, Edge WebView2, Win32, and a Chrome MV3 companion extension). Keep YouTube accessible in an always-on-top, edge-resizable floating overlay window with customizable themes, opacity, corner-badge minimize, and zero-key hot-corner toggle.
 
 ---
 
@@ -62,3 +62,25 @@ Double-click **`StreamSociety.exe`** (or run **`Install-StealthTube.bat`** to cr
 |---|---|
 | **`Alt + G`** | Send current Chrome YouTube video to Ghost Desktop Player |
 | **`Alt + B`** | Toggle Boss Hide / In-Chrome Work Notes Cloak |
+
+---
+
+## Building From Source
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Build-Release.ps1
+```
+
+See [SIGNING_SETUP.md](SIGNING_SETUP.md) for local and CI release signing instructions.
+
+---
+
+## Code Signing Policy & Privacy
+
+**Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).**
+
+- **Code Signing Policy & Team Roles**: See [CODE_SIGNING.md](CODE_SIGNING.md) (`@Devplay9847` / Devendra Kumar serves as Committer, Reviewer, and Approver with MFA enabled).
+- **Privacy Policy**: Stream Society runs locally on Windows and loads YouTube (`youtube.com`) inside your local WebView2 session with an optional local-only bridge on `127.0.0.1:48621` for the Chrome extension. This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+- **License**: [MIT License](LICENSE) — Built by **Devendra Kumar**.
