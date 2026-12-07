@@ -1569,7 +1569,7 @@ _YOUTUBE_INJECT_TEMPLATE = r"""
   aboutHead.style.gap = "8px";
   const aboutLogo = mkLogoImg(24);
   if (aboutLogo) aboutHead.appendChild(aboutLogo);
-  const aboutMeta = el("div", "st-kbd-note", "Stream Society v1.0.0 • Built by Devendra Kumar");
+  const aboutMeta = el("div", "st-kbd-note", "Stream Society v1.0.1 • Built by Devendra Kumar");
   aboutHead.appendChild(aboutMeta);
   aboutCard.appendChild(aboutHead);
   const aboutRow = el("div", "st-row");

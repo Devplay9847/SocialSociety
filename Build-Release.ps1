@@ -58,7 +58,7 @@ if (Test-Path $oneDirTarget) { Remove-Item $oneDirTarget -Recurse -Force }
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller --onedir build failed" }
 
 # Create portable ZIP archive for clean distribution
-$zipPath = Join-Path $ReleaseDir "StreamSociety-win64-1.0.0.zip"
+$zipPath = Join-Path $ReleaseDir "StreamSociety-win64-1.0.1.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Compress-Archive -Path $oneDirTarget -DestinationPath $zipPath -CompressionLevel Optimal
 Write-Host "Built portable zip: $zipPath"

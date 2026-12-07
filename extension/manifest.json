@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stream Society",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "1-click handoff from Chrome YouTube to the Ghost Desktop Mini-Player, plus built-in Chrome Boss Key and Camouflage mode.",
   "permissions": [
     "activeTab",

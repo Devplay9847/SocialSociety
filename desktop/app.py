@@ -74,7 +74,7 @@ ICON_PATH = os.path.join(RESOURCE_DIR, "app_logo.ico")
 PNG_ICON_PATH = os.path.join(RESOURCE_DIR, "app_logo.png")
 
 APP_NAME = "Stream Society"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 AUTHOR_NAME = "Devendra Kumar"
 SUPPORT_URL = "https://buymeacoffee.com/devendranic"
 

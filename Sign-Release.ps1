@@ -31,7 +31,7 @@ if (-not $Targets -or $Targets.Count -eq 0) {
     $candidates = @(
         "C:\Users\Devendra\StealthTube\StreamSociety.exe",
         "C:\Users\Devendra\StealthTube\release\StreamSociety\StreamSociety.exe",
-        "C:\Users\Devendra\StealthTube\release\StreamSociety-Setup-1.0.0.exe"
+        "C:\Users\Devendra\StealthTube\release\StreamSociety-Setup-1.0.1.exe"
     )
     $Targets = $candidates | Where-Object { Test-Path $_ }
 }
