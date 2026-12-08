@@ -57,10 +57,25 @@ if (Test-Path $oneDirTarget) { Remove-Item $oneDirTarget -Recurse -Force }
 & $PyInstallerExe @commonArgs --onedir --distpath $ReleaseDir (Join-Path $RootDir "desktop\app.py")
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller --onedir build failed" }
 
-# Create portable ZIP archive for clean distribution
+# Include itch.io manifest inside the portable --onedir folder
+Copy-Item (Join-Path $RootDir "installer\.itch.toml") (Join-Path $oneDirTarget ".itch.toml") -Force
+
+# Create portable ZIP archive for clean distribution (root contents including .itch.toml for itch.io / butler / SourceForge)
 $zipPath = Join-Path $ReleaseDir "StreamSociety-win64-1.0.1.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-Compress-Archive -Path $oneDirTarget -DestinationPath $zipPath -CompressionLevel Optimal
+& $PythonExe -c "
+import os, zipfile
+src = r'$oneDirTarget'
+dst = r'$zipPath'
+with zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as zf:
+    for root, _, files in os.walk(src):
+        for fn in files:
+            full = os.path.join(root, fn)
+            rel = os.path.relpath(full, src)
+            zf.write(full, rel)
+print('Packed ZIP entries:', sum(1 for _ in zipfile.ZipFile(dst).namelist()))
+"
+if ($LASTEXITCODE -ne 0) { throw "ZIP packaging failed" }
 Write-Host "Built portable zip: $zipPath"
 
 # 3. Optional Inno Setup Installer (if Inno Setup 6 is installed)
@@ -90,5 +105,18 @@ if ($Sign) {
     $signScript = Join-Path $RootDir "Sign-Release.ps1"
     & $signScript -Thumbprint $Thumbprint -PfxPath $PfxPath -PfxPassword $PfxPassword
 }
+
+# 6. Write SHA256SUMS.txt for SourceForge / GitHub / itch.io checksum verification
+$sumTargets = @(
+    (Join-Path $ReleaseDir "StreamSociety-Setup-1.0.1.exe"),
+    (Join-Path $ReleaseDir "StreamSociety-win64-1.0.1.zip")
+) | Where-Object { Test-Path $_ }
+$sumLines = $sumTargets | ForEach-Object {
+    $h = (Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$h  $(Split-Path $_ -Leaf)"
+}
+$sumPath = Join-Path $ReleaseDir "SHA256SUMS.txt"
+Set-Content -Path $sumPath -Value $sumLines -Encoding Ascii
+Write-Host "Wrote checksums: $sumPath"
 
 Write-Host "Build-Release complete."

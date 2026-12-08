@@ -67,9 +67,11 @@ jobs:
         if: vars.SIGNPATH_ORG_ID == '' || vars.SIGNPATH_PROJECT_SLUG == ''
         shell: pwsh
         run: |
+          Copy-Item installer\.itch.toml release\StreamSociety\.itch.toml -Force
           ISCC.exe installer\StreamSociety.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Compress-Archive -Path release\StreamSociety -DestinationPath release\StreamSociety-win64-1.0.1.zip -CompressionLevel Optimal
+          python -c "import os, zipfile; src='release/StreamSociety'; zf=zipfile.ZipFile('release/StreamSociety-win64-1.0.1.zip','w',zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f), src)) for r,_,fs in os.walk(src) for f in fs]; zf.close()"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload unsigned build artifacts
         if: vars.SIGNPATH_ORG_ID == '' || vars.SIGNPATH_PROJECT_SLUG == ''
