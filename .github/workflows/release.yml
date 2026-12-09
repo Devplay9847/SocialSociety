@@ -68,6 +68,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item installer\.itch.toml release\StreamSociety\.itch.toml -Force
+          Copy-Item installer\StreamSociety.exe.config release\StreamSociety\StreamSociety.exe.config -Force
           ISCC.exe installer\StreamSociety.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -c "import os, zipfile; src='release/StreamSociety'; zf=zipfile.ZipFile('release/StreamSociety-win64-1.0.1.zip','w',zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f), src)) for r,_,fs in os.walk(src) for f in fs]; zf.close()"
@@ -119,6 +120,8 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item .\signed-app\StreamSociety.exe .\release\StreamSociety\StreamSociety.exe -Force
+          Copy-Item installer\.itch.toml .\release\StreamSociety\.itch.toml -Force
+          Copy-Item installer\StreamSociety.exe.config .\release\StreamSociety\StreamSociety.exe.config -Force
           ISCC.exe installer\StreamSociety.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

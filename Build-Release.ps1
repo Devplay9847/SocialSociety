@@ -57,8 +57,9 @@ if (Test-Path $oneDirTarget) { Remove-Item $oneDirTarget -Recurse -Force }
 & $PyInstallerExe @commonArgs --onedir --distpath $ReleaseDir (Join-Path $RootDir "desktop\app.py")
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller --onedir build failed" }
 
-# Include itch.io manifest inside the portable --onedir folder
+# Include itch.io manifest and .NET loadFromRemoteSources config inside the portable --onedir folder
 Copy-Item (Join-Path $RootDir "installer\.itch.toml") (Join-Path $oneDirTarget ".itch.toml") -Force
+Copy-Item (Join-Path $RootDir "installer\StreamSociety.exe.config") (Join-Path $oneDirTarget "StreamSociety.exe.config") -Force
 
 # Create portable ZIP archive for clean distribution (root contents including .itch.toml for itch.io / butler / SourceForge)
 $zipPath = Join-Path $ReleaseDir "StreamSociety-win64-1.0.1.zip"
