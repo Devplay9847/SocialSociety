@@ -28,10 +28,11 @@ if (-not $signTool) {
 }
 
 if (-not $Targets -or $Targets.Count -eq 0) {
+    $appVer = (Get-Content (Join-Path $PSScriptRoot "VERSION") -Raw).Trim()
     $candidates = @(
-        "C:\Users\Devendra\StealthTube\StreamSociety.exe",
-        "C:\Users\Devendra\StealthTube\release\StreamSociety\StreamSociety.exe",
-        "C:\Users\Devendra\StealthTube\release\StreamSociety-Setup-1.0.1.exe"
+        (Join-Path $PSScriptRoot "StreamSociety.exe"),
+        (Join-Path $PSScriptRoot "release\StreamSociety\StreamSociety.exe"),
+        (Join-Path $PSScriptRoot "release\StreamSociety-Setup-$appVer.exe")
     )
     $Targets = $candidates | Where-Object { Test-Path $_ }
 }

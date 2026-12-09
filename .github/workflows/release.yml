@@ -47,6 +47,8 @@ jobs:
         shell: pwsh
         run: |
           $root = (Get-Location).Path
+          $appVer = (Get-Content "$root\VERSION" -Raw).Trim()
+          Add-Content -Path $env:GITHUB_ENV -Value "APP_VERSION=$appVer"
           New-Item -ItemType Directory -Path "$root\release" -Force | Out-Null
           pyinstaller --noconfirm --clean --noconsole --noupx `
             --onedir `
@@ -71,7 +73,7 @@ jobs:
           Copy-Item installer\StreamSociety.exe.config release\StreamSociety\StreamSociety.exe.config -Force
           ISCC.exe installer\StreamSociety.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -c "import os, zipfile; src='release/StreamSociety'; zf=zipfile.ZipFile('release/StreamSociety-win64-1.0.1.zip','w',zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f), src)) for r,_,fs in os.walk(src) for f in fs]; zf.close()"
+          python -c "import os, zipfile; src='release/StreamSociety'; ver=os.environ['APP_VERSION']; zf=zipfile.ZipFile(f'release/StreamSociety-win64-{ver}.zip','w',zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f), src)) for r,_,fs in os.walk(src) for f in fs]; zf.close()"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload unsigned build artifacts
@@ -80,19 +82,19 @@ jobs:
         with:
           name: streamsociety-unsigned
           path: |
-            release/StreamSociety-Setup-1.0.1.exe
-            release/StreamSociety-win64-1.0.1.zip
+            release/StreamSociety-Setup-${{ env.APP_VERSION }}.exe
+            release/StreamSociety-win64-${{ env.APP_VERSION }}.zip
 
       - name: Publish unsigned preview release
         if: (vars.SIGNPATH_ORG_ID == '' || vars.SIGNPATH_PROJECT_SLUG == '') && startsWith(github.ref, 'refs/tags/preview-')
         uses: softprops/action-gh-release@v2
         with:
           prerelease: true
-          name: Stream Society Preview Release (Unsigned)
+          name: Stream Society Preview Release v${{ env.APP_VERSION }} (Unsigned)
           body: Open-source preview build from GitHub Actions (`windows-latest`), awaiting SignPath Foundation code signing approval.
           files: |
-            release/StreamSociety-Setup-1.0.1.exe
-            release/StreamSociety-win64-1.0.1.zip
+            release/StreamSociety-Setup-${{ env.APP_VERSION }}.exe
+            release/StreamSociety-win64-${{ env.APP_VERSION }}.zip
 
       # SignPath Stage 1: Sign app EXE inside --onedir payload before wrapping into Inno Setup
       - name: Upload unsigned app EXE for SignPath
@@ -132,7 +134,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: streamsociety-setup-unsigned
-          path: release/StreamSociety-Setup-1.0.1.exe
+          path: release/StreamSociety-Setup-${{ env.APP_VERSION }}.exe
 
       - name: Sign setup EXE via SignPath
         if: vars.SIGNPATH_ORG_ID != '' && vars.SIGNPATH_PROJECT_SLUG != ''

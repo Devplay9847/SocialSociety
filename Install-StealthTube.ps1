@@ -46,8 +46,9 @@ $scDesk.Save()
 # 3. Register in Windows Apps & Features (Current User)
 $UninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\StreamSociety"
 New-Item -Path $UninstallKey -Force | Out-Null
+$appVer = (Get-Content (Join-Path $AppDir "VERSION") -Raw).Trim()
 Set-ItemProperty -Path $UninstallKey -Name "DisplayName" -Value "Stream Society"
-Set-ItemProperty -Path $UninstallKey -Name "DisplayVersion" -Value "1.0.1"
+Set-ItemProperty -Path $UninstallKey -Name "DisplayVersion" -Value $appVer
 Set-ItemProperty -Path $UninstallKey -Name "Publisher" -Value "Devendra Kumar"
 Set-ItemProperty -Path $UninstallKey -Name "DisplayIcon" -Value $IconPath
 Set-ItemProperty -Path $UninstallKey -Name "InstallLocation" -Value $AppDir

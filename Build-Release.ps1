@@ -8,7 +8,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$RootDir = "C:\Users\Devendra\StealthTube"
+$RootDir = $PSScriptRoot
+$AppVersion = (Get-Content (Join-Path $RootDir "VERSION") -Raw).Trim()
 $PythonExe = Join-Path $RootDir ".venv\Scripts\python.exe"
 $PyInstallerExe = Join-Path $RootDir ".venv\Scripts\pyinstaller.exe"
 $ReleaseDir = Join-Path $RootDir "release"
@@ -62,7 +63,7 @@ Copy-Item (Join-Path $RootDir "installer\.itch.toml") (Join-Path $oneDirTarget "
 Copy-Item (Join-Path $RootDir "installer\StreamSociety.exe.config") (Join-Path $oneDirTarget "StreamSociety.exe.config") -Force
 
 # Create portable ZIP archive for clean distribution (root contents including .itch.toml for itch.io / butler / SourceForge)
-$zipPath = Join-Path $ReleaseDir "StreamSociety-win64-1.0.1.zip"
+$zipPath = Join-Path $ReleaseDir "StreamSociety-win64-$AppVersion.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 & $PythonExe -c "
 import os, zipfile
@@ -109,8 +110,8 @@ if ($Sign) {
 
 # 6. Write SHA256SUMS.txt for SourceForge / GitHub / itch.io checksum verification
 $sumTargets = @(
-    (Join-Path $ReleaseDir "StreamSociety-Setup-1.0.1.exe"),
-    (Join-Path $ReleaseDir "StreamSociety-win64-1.0.1.zip")
+    (Join-Path $ReleaseDir "StreamSociety-Setup-$AppVersion.exe"),
+    (Join-Path $ReleaseDir "StreamSociety-win64-$AppVersion.zip")
 ) | Where-Object { Test-Path $_ }
 $sumLines = $sumTargets | ForEach-Object {
     $h = (Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant()

@@ -74,7 +74,7 @@ ICON_PATH = os.path.join(RESOURCE_DIR, "app_logo.ico")
 PNG_ICON_PATH = os.path.join(RESOURCE_DIR, "app_logo.png")
 
 APP_NAME = "Stream Society"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 AUTHOR_NAME = "Devendra Kumar"
 SUPPORT_URL = "https://buymeacoffee.com/devendranic"
 
@@ -457,6 +457,7 @@ class StealthTubeApp:
 
     def _js_state_payload(self) -> dict[str, Any]:
         return {
+            "app_version": APP_VERSION,
             "view_mode": self.view_mode,
             "opacity": round(self.opacity, 2),
             "dim_opacity": round(self.dim_opacity, 2),

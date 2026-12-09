@@ -1,6 +1,6 @@
 ; Inno Setup 6 script for Stream Society (--onedir distribution)
 #define MyAppName "Stream Society"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "Devendra Kumar"
 #define MyAppURL "https://buymeacoffee.com/devendranic"
 #define MyAppExeName "StreamSociety.exe"
@@ -27,7 +27,7 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-VersionInfoVersion=1.0.1.0
+VersionInfoVersion=1.0.2.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=Stream Society Setup
 VersionInfoProductName={#MyAppName}
