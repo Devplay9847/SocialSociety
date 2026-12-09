@@ -14,9 +14,9 @@ Both SourceForge and itch.io accept free open-source Windows apps without a paid
    - **Pricing**: `No payments` *(Free)*
    - **Cover image**: `desktop\app_logo.png`
 3. Under **Uploads -> Upload files**:
-   - Upload **`release\StreamSociety-win64-1.0.2.zip`** *(contains `StreamSociety.exe`, `StreamSociety.exe.config`, `_internal\`, and `.itch.toml` at zip root so the itch desktop app launches it directly with a Play button)*.
+   - Upload **`release\StreamSociety-win64-1.0.3.zip`** *(for itch.io app integration—contains `.itch.toml`, `StreamSociety.exe.config`, and `_internal\`)* or **`release\StreamSociety-Portable-1.0.3.exe`** *(single-file portable EXE with zero extra folders)*.
    - Check **Windows** platform.
-   - *(Optional)* Also upload **`release\StreamSociety-Setup-1.0.2.exe`** as an installer download (`Check: Windows` / `Executable`).
+   - *(Optional)* Also upload **`release\StreamSociety-Setup-1.0.3.exe`** as an installer download (`Check: Windows` / `Executable`).
 4. Add a clear note in Description:
    > Open-source Windows app (`MIT License`). Currently unsigned—if Windows Defender SmartScreen shows "Unknown publisher", click **More info -> Run anyway**, or build from source at `https://github.com/Devplay9847/SocialSociety`.
 
@@ -28,7 +28,8 @@ Both SourceForge and itch.io accept free open-source Windows apps without a paid
 ### Fast Import From GitHub:
 1. Sign in to SourceForge and open **`https://sourceforge.net/p/import_project/github/`**.
 2. Authorize GitHub and import **`Devplay9847/SocialSociety`** (imports source history and metadata automatically).
-3. Go to your SourceForge project **Files** tab, create folder `v1.0.2`, and upload:
-   - **`release\StreamSociety-Setup-1.0.2.exe`** *(set as default Windows download)*
-   - **`release\StreamSociety-win64-1.0.2.zip`** *(portable edition)*
+3. Go to your SourceForge project **Files** tab, create folder `v1.0.3`, and upload:
+   - **`release\StreamSociety-Setup-1.0.3.exe`** *(single-file Windows installer — recommended default download)*
+   - **`release\StreamSociety-Portable-1.0.3.exe`** *(single-file portable app — no `_internal` folder or extra files)*
+   - **`release\StreamSociety-win64-1.0.3.zip`** *(portable `--onedir` archive)*
    - **`release\SHA256SUMS.txt`**

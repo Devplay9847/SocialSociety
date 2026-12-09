@@ -1,4 +1,4 @@
-"""Stream Society Windows Ghost Mini-Player application."""
+﻿"""Stream Society Windows Ghost Mini-Player application."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ ICON_PATH = os.path.join(RESOURCE_DIR, "app_logo.ico")
 PNG_ICON_PATH = os.path.join(RESOURCE_DIR, "app_logo.png")
 
 APP_NAME = "Stream Society"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 AUTHOR_NAME = "Devendra Kumar"
 SUPPORT_URL = "https://buymeacoffee.com/devendranic"
 
@@ -586,6 +586,9 @@ class StealthTubeApp:
                 "current_url": self.current_url,
                 "paused": self.paused,
                 "player_injected": self.player_injected,
+                "version": APP_VERSION,
+                "pid": os.getpid(),
+                "exe_path": os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__),
             }
 
     def mark_injected(self) -> None:
@@ -1238,18 +1241,103 @@ class StealthTubeApp:
             self._bridge.stop()
 
 
+def _current_exe_path() -> str:
+    target = sys.executable if getattr(sys, "frozen", False) else __file__
+    return os.path.normcase(os.path.abspath(target))
+
+
+def _fetch_running_status(timeout: float = 0.8) -> dict[str, Any] | None:
+    try:
+        req = urllib.request.Request(f"http://{BRIDGE_HOST}:{BRIDGE_PORT}/status", method="GET")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode("utf-8"))
+                return data if isinstance(data, dict) else {}
+    except Exception:
+        pass
+    return None
+
+
+def _terminate_pid_win32(pid: int) -> None:
+    if pid <= 0 or pid == os.getpid():
+        return
+    try:
+        handle = ctypes.windll.kernel32.OpenProcess(0x0001, False, int(pid))
+        if handle:
+            try:
+                ctypes.windll.kernel32.TerminateProcess(handle, 0)
+            finally:
+                ctypes.windll.kernel32.CloseHandle(handle)
+    except Exception:
+        pass
+
+
 def _wake_existing_instance() -> bool:
+    running = _fetch_running_status(timeout=0.8)
+    if running is None:
+        return False
+
+    running_ver = running.get("version")
+    running_exe = running.get("exe_path")
+    running_pid = running.get("pid")
+
+    same_version = running_ver == APP_VERSION
+    same_path = bool(running_exe) and (
+        os.path.normcase(os.path.abspath(str(running_exe))) == _current_exe_path()
+    )
+
+    if same_version and same_path:
+        try:
+            req = urllib.request.Request(
+                f"http://{BRIDGE_HOST}:{BRIDGE_PORT}/control",
+                data=json.dumps({"action": "show"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=1.0) as resp:
+                return resp.status == 200
+        except Exception:
+            return False
+
+    # Running instance is an older version or launched from another path: replace it cleanly
     try:
         req = urllib.request.Request(
             f"http://{BRIDGE_HOST}:{BRIDGE_PORT}/control",
-            data=json.dumps({"action": "show"}).encode("utf-8"),
+            data=json.dumps({"action": "quit"}).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=1.0) as resp:
-            return resp.status == 200
+        with urllib.request.urlopen(req, timeout=1.5):
+            pass
     except Exception:
-        return False
+        pass
+
+    deadline = time.monotonic() + 3.5
+    while time.monotonic() < deadline:
+        time.sleep(0.12)
+        if _fetch_running_status(timeout=0.35) is None:
+            time.sleep(0.15)
+            return False
+
+    if isinstance(running_pid, int):
+        _terminate_pid_win32(running_pid)
+    else:
+        try:
+            subprocess.run(
+                ["taskkill", "/F", "/FI", f"PID ne {os.getpid()}", "/IM", "StreamSociety.exe"],
+                capture_output=True,
+                creationflags=0x08000000,
+                timeout=3,
+            )
+        except Exception:
+            pass
+
+    for _ in range(15):
+        time.sleep(0.1)
+        if _fetch_running_status(timeout=0.25) is None:
+            break
+    time.sleep(0.15)
+    return False
 
 
 if __name__ == "__main__":

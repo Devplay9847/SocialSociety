@@ -65,15 +65,30 @@ jobs:
             "$root\desktop\app.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Compile Inno Setup installer (unsigned preview / fallback)
+      - name: Compile Inno Setup installer and standalone portable EXE (unsigned preview / fallback)
         if: vars.SIGNPATH_ORG_ID == '' || vars.SIGNPATH_PROJECT_SLUG == ''
         shell: pwsh
         run: |
+          $root = (Get-Location).Path
           Copy-Item installer\.itch.toml release\StreamSociety\.itch.toml -Force
           Copy-Item installer\StreamSociety.exe.config release\StreamSociety\StreamSociety.exe.config -Force
           ISCC.exe installer\StreamSociety.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -c "import os, zipfile; src='release/StreamSociety'; ver=os.environ['APP_VERSION']; zf=zipfile.ZipFile(f'release/StreamSociety-win64-{ver}.zip','w',zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f), src)) for r,_,fs in os.walk(src) for f in fs]; zf.close()"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pyinstaller --noconfirm --clean --noconsole --noupx `
+            --onefile `
+            --name "StreamSociety-Portable-$($env:APP_VERSION)" `
+            --distpath "$root\release" `
+            --workpath "$root\build" `
+            --specpath "$root\build" `
+            --paths "$root\desktop" `
+            --icon "$root\desktop\app_logo.ico" `
+            --version-file "$root\build\version_info.txt" `
+            --manifest "$root\build\app.manifest" `
+            --add-data "$root\desktop\app_logo.ico;." `
+            --add-data "$root\desktop\app_logo.png;." `
+            "$root\desktop\app.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload unsigned build artifacts
@@ -83,6 +98,7 @@ jobs:
           name: streamsociety-unsigned
           path: |
             release/StreamSociety-Setup-${{ env.APP_VERSION }}.exe
+            release/StreamSociety-Portable-${{ env.APP_VERSION }}.exe
             release/StreamSociety-win64-${{ env.APP_VERSION }}.zip
 
       - name: Publish unsigned preview release
@@ -94,6 +110,7 @@ jobs:
           body: Open-source preview build from GitHub Actions (`windows-latest`), awaiting SignPath Foundation code signing approval.
           files: |
             release/StreamSociety-Setup-${{ env.APP_VERSION }}.exe
+            release/StreamSociety-Portable-${{ env.APP_VERSION }}.exe
             release/StreamSociety-win64-${{ env.APP_VERSION }}.zip
 
       # SignPath Stage 1: Sign app EXE inside --onedir payload before wrapping into Inno Setup

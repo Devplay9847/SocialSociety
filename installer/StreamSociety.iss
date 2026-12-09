@@ -1,6 +1,6 @@
-; Inno Setup 6 script for Stream Society (--onedir distribution)
+﻿; Inno Setup 6 script for Stream Society (--onedir distribution)
 #define MyAppName "Stream Society"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "Devendra Kumar"
 #define MyAppURL "https://buymeacoffee.com/devendranic"
 #define MyAppExeName "StreamSociety.exe"
@@ -27,11 +27,13 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-VersionInfoVersion=1.0.2.0
+VersionInfoVersion=1.0.3.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=Stream Society Setup
 VersionInfoProductName={#MyAppName}
 VersionInfoCopyright=Copyright (c) 2026 {#MyAppPublisher}
+CloseApplications=yes
+CloseApplicationsFilter=*.exe
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -48,3 +50,23 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function InitializeSetup(): Boolean;
+var
+  Http: Variant;
+  ResultCode: Integer;
+begin
+  Result := True;
+  try
+    Http := CreateOleObject('WinHttp.WinHttpRequest.5.1');
+    Http.Open('POST', 'http://127.0.0.1:48621/control', False);
+    Http.SetTimeouts(400, 400, 400, 800);
+    Http.SetRequestHeader('Content-Type', 'application/json');
+    Http.Send('{"action":"quit"}');
+    Sleep(500);
+  except
+  end;
+  Exec('taskkill', '/F /IM StreamSociety.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(250);
+end;

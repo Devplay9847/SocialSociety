@@ -95,11 +95,14 @@ if ($iscc) {
     Write-Host "Inno Setup (ISCC.exe) not installed; skipped .exe installer creation (script ready at installer\StreamSociety.iss)."
 }
 
-# 4. Standalone --onefile binary at project root (hardened with custom bootloader, --noupx, version resource, manifest)
+# 4. Standalone --onefile binary at project root AND clean single-file portable copy in release\
+$portableExe = Join-Path $ReleaseDir "StreamSociety-Portable-$AppVersion.exe"
 if (-not $SkipStandaloneOneFile) {
     Write-Host "Building hardened standalone StreamSociety.exe..."
     & $PyInstallerExe @commonArgs --onefile --distpath $RootDir (Join-Path $RootDir "desktop\app.py")
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller --onefile build failed" }
+    Copy-Item (Join-Path $RootDir "StreamSociety.exe") $portableExe -Force
+    Write-Host "Built single-file portable EXE: $portableExe"
 }
 
 # 5. Optional Authenticode Signing
@@ -111,6 +114,7 @@ if ($Sign) {
 # 6. Write SHA256SUMS.txt for SourceForge / GitHub / itch.io checksum verification
 $sumTargets = @(
     (Join-Path $ReleaseDir "StreamSociety-Setup-$AppVersion.exe"),
+    $portableExe,
     (Join-Path $ReleaseDir "StreamSociety-win64-$AppVersion.zip")
 ) | Where-Object { Test-Path $_ }
 $sumLines = $sumTargets | ForEach-Object {

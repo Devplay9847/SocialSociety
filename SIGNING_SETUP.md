@@ -9,8 +9,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Build-Release.ps1
 ```
 Outputs in `release\`:
 - `release\StreamSociety\` — Clean `--onedir` build (no PyInstaller `--onefile` `%TEMP%` extraction)
-- `release\StreamSociety-Setup-1.0.2.exe` — Inno Setup 6 installer for Softonic submission
-- `release\StreamSociety-win64-1.0.2.zip` — Portable archive
+- `release\StreamSociety-Setup-1.0.3.exe` — Inno Setup 6 installer for Softonic submission
+- `release\StreamSociety-Portable-1.0.3.exe` — Single-file portable app (no `_internal` folder)
+- `release\StreamSociety-win64-1.0.3.zip` — Portable `--onedir` archive (for itch.io)
 
 > **Important**: Any locally built `.exe` on a machine without a trusted CA certificate is unsigned and will still be rejected by Softonic until signed by a verifiable Certificate Authority (CA).
 
@@ -35,13 +36,13 @@ Outputs in `release\`:
 4. **Build, Sign & Release Automatically**:
    - Tag and push a release:
      ```powershell
-     git tag v1.0.2
-     git push origin v1.0.2
+     git tag v1.0.3
+     git push origin v1.0.3
      ```
-   - GitHub Actions builds `StreamSociety-Setup-1.0.2.exe` on `windows-latest`, submits it to SignPath, attaches the CA-signed installer to your GitHub Release, and stores it in the workflow artifacts.
+   - GitHub Actions builds `StreamSociety-Setup-1.0.3.exe` on `windows-latest`, submits it to SignPath, attaches the CA-signed installer to your GitHub Release, and stores it in the workflow artifacts.
 5. **Final Check Before Uploading to Softonic**:
-   - Download the signed `StreamSociety-Setup-1.0.2.exe` from your GitHub Release.
-   - Verify signature in PowerShell (`Get-AuthenticodeSignature .\StreamSociety-Setup-1.0.2.exe` -> `Status : Valid`).
+   - Download the signed `StreamSociety-Setup-1.0.3.exe` from your GitHub Release.
+   - Verify signature in PowerShell (`Get-AuthenticodeSignature .\StreamSociety-Setup-1.0.3.exe` -> `Status : Valid`).
    - Upload the signed installer to `virustotal.com`; if any niche AV engine still reports a false positive, submit that signed `.exe` to that AV vendor's false-positive portal first, then upload the signed installer to Softonic.
 
 ## 3. Alternative Local Signing (If Using Azure Trusted Signing / Certum / Commercial Cert)
